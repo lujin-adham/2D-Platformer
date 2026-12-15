@@ -6,17 +6,19 @@ Level::Level(vector<Platform>p, FloatRect Lbounds, Vector2f Pstart)
     platforms=p;
     levelbounds=Lbounds;
     playerStart=Pstart;
-    sky.loadFromFile("assets/textures/Backgrounds/bg_layer1.png");
-    trees.loadFromFile("assets/textures/Backgrounds/bg_layer2.png");
-    hills.loadFromFile("assets/textures/Backgrounds/bg_layer3.png");
-    nearHills.loadFromFile("assets/textures/Backgrounds/bg_layer4.png");
-    grass.loadFromFile("assets/textures/Backgrounds/bg_layer5.png");
-
-    treeT.loadFromFile("assets/textures/Props/Tree.png");
-    bushT.loadFromFile("assets/textures/Props/Bush.png");
-    flowerT.loadFromFile("assets/textures/Props/Flower_1.png");
-    tallGrassT.loadFromFile("assets/textures/Props/TallGrass_1.png");
-    stoneT.loadFromFile("assets/textures/Props/Stone_3.png");
+    if (!sky.loadFromFile("assets/textures/Backgrounds/bg_layer1.png") ||
+        !trees.loadFromFile("assets/textures/Backgrounds/bg_layer2.png") ||
+        !hills.loadFromFile("assets/textures/Backgrounds/bg_layer3.png") ||
+        !nearHills.loadFromFile("assets/textures/Backgrounds/bg_layer4.png") ||
+        !grass.loadFromFile("assets/textures/Backgrounds/bg_layer5.png") ||
+        !treeT.loadFromFile("assets/textures/Props/Tree.png") ||
+        !bushT.loadFromFile("assets/textures/Props/Bush.png") ||
+        !flowerT.loadFromFile("assets/textures/Props/Flower_1.png") ||
+        !tallGrassT.loadFromFile("assets/textures/Props/TallGrass_1.png") ||
+        !stoneT.loadFromFile("assets/textures/Props/Stone_3.png"))
+    {
+        throw std::runtime_error("Failed to load Level textures");
+    }
 }
 // Draws one background image repeated across the screen.
 // speed: 0 = never moves (sky), bigger = moves faster with the camera (closer to us)
@@ -146,4 +148,62 @@ void Level::solveCollision(Player&player)
         player.setPosition({levelLeft, pb.position.y});
     else if (pb.position.x + pb.size.x > levelRight)
         player.setPosition({levelRight - pb.size.x, pb.position.y});
+}
+void Level::resetEnemies()
+{
+    for (auto &enemy : enemies)
+        enemy.reset();
+}
+
+void Level::resetCollectibles()
+{
+    for (auto &collectible : collectibles)
+        collectible.reset();
+}
+
+void Level::createEnemies()
+{
+    enemies.emplace_back(Vector2f(400.f, 480.f), 350.f, 550.f);
+    enemies.emplace_back(Vector2f(900.f, 290.f), 850.f, 1050.f);
+}
+
+void Level::createCollectibles()
+{
+    collectibles.emplace_back(Vector2f(300.f, 450.f));
+    collectibles.emplace_back(Vector2f(600.f, 350.f), 20);
+    collectibles.emplace_back(Vector2f(1000.f, 280.f));
+}
+
+void Level::updateEnemies(float deltaTime)
+{
+    for (auto& enemy : enemies)
+        enemy.update(deltaTime);
+}
+
+void Level::updateCollectibles(float deltaTime)
+{
+    for (auto& collectible : collectibles)
+        collectible.update(deltaTime);
+}
+
+void Level::drawEnemies(RenderWindow& window)
+{
+    for (auto& enemy : enemies)
+        enemy.draw(window);
+}
+
+void Level::drawCollectibles(RenderWindow& window)
+{
+    for (auto& collectible : collectibles)
+        collectible.draw(window);
+}
+
+vector<Enemy>& Level::getEnemies()
+{
+    return enemies;
+}
+
+vector<Collectible>& Level::getCollectibles()
+{
+    return collectibles;
 }
