@@ -5,6 +5,10 @@ A 2D side-scrolling platformer written in **C++17** with **SFML 3**. Run and jum
 ## Demo
 
 
+https://github.com/user-attachments/assets/798193e0-2e3e-4e18-8c3d-d82be977262d
+
+
+
 ## Features
 
 - Player movement with gravity, jumping, and an animated sprite (idle / run / jump)
